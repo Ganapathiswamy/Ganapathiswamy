@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Retail Billing{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a class="brand" href="{{ url_for('index') }}">Retail Billing</a>
+        <div class="nav-links">
+            <a href="{{ url_for('customers_list') }}">Customers</a>
+            <a href="{{ url_for('products_list') }}">Products</a>
+            <a href="{{ url_for('invoices_list') }}">Invoices</a>
+            <a class="primary" href="{{ url_for('invoices_new') }}">New Invoice</a>
+        </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+

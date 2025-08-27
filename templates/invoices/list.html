@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="header-row">
+  <h1>Invoices</h1>
+  <a class="btn primary" href="{{ url_for('invoices_new') }}">New Invoice</a>
+ </div>
+<table class="table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Date</th>
+      <th>Customer</th>
+      <th>Total</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr>
+      <td>{{ inv.id }}</td>
+      <td>{{ inv.issued_at.strftime('%Y-%m-%d') }}</td>
+      <td>{{ inv.customer.name }}</td>
+      <td>{{ '%.2f'|format(inv.total) }}</td>
+      <td>
+        <a class="btn" href="{{ url_for('invoices_view', invoice_id=inv.id) }}">View</a>
+        <a class="btn" href="{{ url_for('invoices_print', invoice_id=inv.id) }}" target="_blank">Print</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No invoices yet</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+
