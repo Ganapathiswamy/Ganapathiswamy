@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>New Invoice</h2>
+<form method="post" id="invoice-form">
+  <label>Customer
+    <select name="customer_id" required>
+      <option value="">Select customer</option>
+      {% for c in customers %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Notes
+    <textarea name="notes"></textarea>
+  </label>
+
+  <h3>Items</h3>
+  <table id="items-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Description</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Tax %</th>
+        <th>Discount %</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <button type="button" id="add-item">Add Item</button>
+
+  <div style="margin-top:1rem;">
+    <button type="submit">Create Invoice</button>
+    <a href="{{ url_for('invoices.list_invoices') }}">Cancel</a>
+  </div>
+</form>
+
+<template id="item-row-template">
+  <tr>
+    <td>
+      <select name="item_product_id">
+        <option value="">--</option>
+        {% for p in products %}
+          <option value="{{ p.id }}" data-price="{{ '%.2f'|format(p.unit_price|float) }}" data-tax="{{ (p.tax_rate * 100)|round(2) }}">{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td><input type="text" name="item_description" placeholder="Description"></td>
+    <td><input type="number" name="item_quantity" value="1" min="1"></td>
+    <td><input type="number" name="item_unit_price" step="0.01"></td>
+    <td><input type="number" name="item_tax_rate" step="0.01"></td>
+    <td><input type="number" name="item_discount_percent" step="0.01" value="0"></td>
+    <td><button type="button" class="remove-item">X</button></td>
+  </tr>
+</template>
+
+<script>
+  const tbody = document.querySelector('#items-table tbody');
+  const addBtn = document.querySelector('#add-item');
+  const rowTpl = document.querySelector('#item-row-template');
+
+  function addRow() {
+    const node = rowTpl.content.cloneNode(true);
+    const row = node.querySelector('tr');
+    const productSelect = node.querySelector('select[name="item_product_id"]');
+    const qtyInput = node.querySelector('input[name="item_quantity"]');
+    const priceInput = node.querySelector('input[name="item_unit_price"]');
+    const taxInput = node.querySelector('input[name="item_tax_rate"]');
+    const removeBtn = node.querySelector('.remove-item');
+
+    productSelect.addEventListener('change', (e) => {
+      const opt = e.target.selectedOptions[0];
+      if (opt) {
+        const price = opt.getAttribute('data-price');
+        const tax = opt.getAttribute('data-tax');
+        if (price && !priceInput.value) priceInput.value = price;
+        if (tax && !taxInput.value) taxInput.value = tax;
+      }
+    });
+
+    removeBtn.addEventListener('click', () => row.remove());
+    tbody.appendChild(node);
+  }
+
+  addBtn.addEventListener('click', addRow);
+  // Start with one row
+  addRow();
+
+  // Convert percent to decimal on submit
+  document.getElementById('invoice-form').addEventListener('submit', function() {
+    document.querySelectorAll('input[name="item_tax_rate"]').forEach(inp => {
+      if (inp.value) inp.value = (parseFloat(inp.value) / 100).toFixed(4);
+    });
+  });
+</script>
+{% endblock %}
+

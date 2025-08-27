@@ -1,0 +1,11 @@
+table {
+  width: 100%;
+}
+table th, table td {
+  text-align: left;
+}
+header nav a {
+  margin-right: .75rem;
+}
+ul .error { color: #b00020; }
+ul .success { color: #006400; }
