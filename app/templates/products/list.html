@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Products</h2>
+<p><a href="{{ url_for('products.new_product') }}">New Product</a></p>
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>SKU</th>
+      <th>Price</th>
+      <th>Tax</th>
+      <th>Stock</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.name }}</td>
+      <td>{{ p.sku }}</td>
+      <td>${{ '%.2f'|format(p.unit_price|float) }}</td>
+      <td>{{ (p.tax_rate * 100)|round(2) }}%</td>
+      <td>{{ p.stock_quantity }}</td>
+      <td>
+        <a href="{{ url_for('products.edit_product', product_id=p.id) }}">Edit</a>
+        <form action="{{ url_for('products.delete_product', product_id=p.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Delete product?');">
+          <button type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  </table>
+{% endblock %}
+

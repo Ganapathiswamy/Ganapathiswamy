@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section>
+  <h2>Dashboard</h2>
+  <p>Welcome! Use the navigation to manage products, customers, and invoices.</p>
+  <div>
+    <a href="{{ url_for('invoices.new_invoice') }}">Create New Invoice</a>
+  </div>
+  <div style="margin-top: 1rem;">
+    <a href="{{ url_for('products.new_product') }}">Add Product</a>
+    |
+    <a href="{{ url_for('customers.new_customer') }}">Add Customer</a>
+  </div>
+{% endblock %}
+

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Invoice #{{ invoice.id }}</h2>
+<p><strong>Customer:</strong> {{ invoice.customer.name }}</p>
+<p><strong>Date:</strong> {{ invoice.issued_at.strftime('%Y-%m-%d %H:%M') }}</p>
+<p><strong>Notes:</strong> {{ invoice.notes }}</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Description</th>
+      <th>Qty</th>
+      <th>Unit Price</th>
+      <th>Discount</th>
+      <th>Tax</th>
+      <th>Line Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in invoice.items %}
+    {% set line_subtotal = (item.quantity * item.unit_price) %}
+    {% set line_discount = (line_subtotal * (item.discount_percent or 0) / 100) %}
+    {% set line_tax = ((line_subtotal - line_discount) * (item.tax_rate or 0)) %}
+    {% set line_total = line_subtotal - line_discount + line_tax %}
+    <tr>
+      <td>{{ item.description }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>${{ '%.2f'|format(item.unit_price|float) }}</td>
+      <td>${{ '%.2f'|format(line_discount|float) }}</td>
+      <td>${{ '%.2f'|format(line_tax|float) }}</td>
+      <td>${{ '%.2f'|format(line_total|float) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div style="margin-top: 1rem; text-align: right;">
+  <p>Subtotal: ${{ '%.2f'|format(invoice.subtotal|float) }}</p>
+  <p>Discounts: -${{ '%.2f'|format(invoice.discount_total|float) }}</p>
+  <p>Tax: +${{ '%.2f'|format(invoice.tax_total|float) }}</p>
+  <h3>Total: ${{ '%.2f'|format(invoice.total|float) }}</h3>
+</div>
+
+<p><a href="{{ url_for('invoices.list_invoices') }}">Back to list</a></p>
+{% endblock %}
+
