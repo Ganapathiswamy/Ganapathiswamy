@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Invoice #{{ invoice.id }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    h1 { margin: 0 0 8px 0; }
+    .meta div { margin: 2px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .totals { margin-top: 16px; text-align: right; }
+    .totals div { margin: 4px 0; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Invoice #{{ invoice.id }}</h1>
+      <div class="meta">
+        <div><strong>Date:</strong> {{ invoice.issued_at.strftime('%Y-%m-%d') }}</div>
+        <div><strong>Customer:</strong> {{ invoice.customer.name }}</div>
+        {% if invoice.customer.email %}<div><strong>Email:</strong> {{ invoice.customer.email }}</div>{% endif %}
+        {% if invoice.customer.phone %}<div><strong>Phone:</strong> {{ invoice.customer.phone }}</div>{% endif %}
+        {% if invoice.customer.address %}<div><strong>Address:</strong> {{ invoice.customer.address }}</div>{% endif %}
+      </div>
+    </div>
+    <button class="no-print" onclick="window.print()">Print</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Qty</th>
+        <th>Unit</th>
+        <th>Tax %</th>
+        <th>Subtotal</th>
+        <th>Tax</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in invoice.items %}
+      <tr>
+        <td>{{ it.description }}</td>
+        <td>{{ it.quantity }}</td>
+        <td>{{ '%.2f'|format(it.unit_price) }}</td>
+        <td>{{ '%.2f'|format(it.tax_rate) }}</td>
+        <td>{{ '%.2f'|format(it.line_subtotal) }}</td>
+        <td>{{ '%.2f'|format(it.line_tax) }}</td>
+        <td>{{ '%.2f'|format(it.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="totals">
+    <div><strong>Subtotal:</strong> {{ '%.2f'|format(invoice.subtotal) }}</div>
+    <div><strong>Tax:</strong> {{ '%.2f'|format(invoice.tax_total) }}</div>
+    <div><strong>Total:</strong> {{ '%.2f'|format(invoice.total) }}</div>
+  </div>
+</body>
+</html>
+

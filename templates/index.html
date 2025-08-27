@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Retail Billing{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  <div class="card"><div class="value">{{ customer_count }}</div><div class="label">Customers</div></div>
+  <div class="card"><div class="value">{{ product_count }}</div><div class="label">Products</div></div>
+  <div class="card"><div class="value">{{ invoice_count }}</div><div class="label">Invoices</div></div>
+</div>
+<div class="actions">
+  <a class="btn" href="{{ url_for('customers_list') }}">Manage Customers</a>
+  <a class="btn" href="{{ url_for('products_list') }}">Manage Products</a>
+  <a class="btn primary" href="{{ url_for('invoices_new') }}">Create Invoice</a>
+</div>
+{% endblock %}
+

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if product else 'New' }} Product{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if product else 'New' }} Product</h1>
+<form method="post" class="form">
+  <div class="grid-2">
+    <label>Name
+      <input type="text" name="name" value="{{ product.name if product else '' }}" required>
+    </label>
+    <label>SKU
+      <input type="text" name="sku" value="{{ product.sku if product else '' }}">
+    </label>
+  </div>
+  <div class="grid-2">
+    <label>Price
+      <input type="number" step="0.01" name="price" value="{{ product.price if product else '' }}" required>
+    </label>
+    <label>Tax Rate (%)
+      <input type="number" step="0.01" name="tax_rate" value="{{ product.tax_rate if product else '0' }}" required>
+    </label>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('products_list') }}">Cancel</a>
+    <button class="btn primary" type="submit">Save</button>
+  </div>
+ </form>
+{% endblock %}
+

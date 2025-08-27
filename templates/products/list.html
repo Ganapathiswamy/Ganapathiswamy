@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="header-row">
+  <h1>Products</h1>
+  <a class="btn primary" href="{{ url_for('products_new') }}">New Product</a>
+ </div>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>SKU</th>
+      <th>Price</th>
+      <th>Tax %</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td>{{ p.name }}</td>
+      <td>{{ p.sku or '' }}</td>
+      <td>{{ '%.2f'|format(p.price) }}</td>
+      <td>{{ '%.2f'|format(p.tax_rate) }}</td>
+      <td>
+        <a class="btn" href="{{ url_for('products_edit', product_id=p.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('products_delete', product_id=p.id) }}" style="display:inline" onsubmit="return confirm('Delete this product?');">
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No products yet</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+

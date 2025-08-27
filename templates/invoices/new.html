@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}New Invoice{% endblock %}
+{% block content %}
+<h1>New Invoice</h1>
+<form method="post" class="form" id="invoice-form">
+  <div class="grid-3">
+    <label>Customer
+      <select name="customer_id" required>
+        <option value="">Select customer</option>
+        {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Date
+      <input type="date" name="issued_at">
+    </label>
+    <label>Notes
+      <input type="text" name="notes">
+    </label>
+  </div>
+
+  <h3>Line Items</h3>
+  <table class="table" id="items-table">
+    <thead>
+      <tr>
+        <th style="width: 22%">Product</th>
+        <th>Description</th>
+        <th style="width: 8%">Qty</th>
+        <th style="width: 12%">Unit Price</th>
+        <th style="width: 10%">Tax %</th>
+        <th style="width: 12%">Subtotal</th>
+        <th style="width: 12%">Tax</th>
+        <th style="width: 12%">Total</th>
+        <th style="width: 8%"></th>
+      </tr>
+    </thead>
+    <tbody id="items-body">
+      <tr>
+        <td>
+          <select name="item_product_id[]" class="product-select">
+            <option value="">—</option>
+            {% for p in products %}
+              <option value="{{ p.id }}" data-price="{{ '%.2f'|format(p.price) }}" data-tax="{{ '%.2f'|format(p.tax_rate) }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><input type="text" name="item_description[]" required></td>
+        <td><input type="number" name="item_quantity[]" value="1" min="1"></td>
+        <td><input type="number" name="item_unit_price[]" step="0.01" value="0.00"></td>
+        <td><input type="number" name="item_tax_rate[]" step="0.01" value="0.00"></td>
+        <td class="cell-subtotal">0.00</td>
+        <td class="cell-tax">0.00</td>
+        <td class="cell-total">0.00</td>
+        <td><button type="button" class="btn danger remove-row">✕</button></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="actions">
+    <button type="button" id="add-row" class="btn">Add Item</button>
+  </div>
+
+  <div class="totals">
+    <div><strong>Subtotal:</strong> <span id="subtotal">0.00</span></div>
+    <div><strong>Tax:</strong> <span id="taxtotal">0.00</span></div>
+    <div><strong>Total:</strong> <span id="grandtotal">0.00</span></div>
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="{{ url_for('invoices_list') }}">Cancel</a>
+    <button class="btn primary" type="submit">Create Invoice</button>
+  </div>
+ </form>
+
+<script>
+  function recalc() {
+    let subtotal = 0, taxtotal = 0, grand = 0;
+    document.querySelectorAll('#items-body tr').forEach(row => {
+      const qty = parseFloat(row.querySelector('[name="item_quantity[]"]').value || '0');
+      const price = parseFloat(row.querySelector('[name="item_unit_price[]"]').value || '0');
+      const tax = parseFloat(row.querySelector('[name="item_tax_rate[]"]').value || '0');
+      const lineSub = (qty * price);
+      const lineTax = (lineSub * (tax / 100));
+      const lineTotal = (lineSub + lineTax);
+      row.querySelector('.cell-subtotal').innerText = lineSub.toFixed(2);
+      row.querySelector('.cell-tax').innerText = lineTax.toFixed(2);
+      row.querySelector('.cell-total').innerText = lineTotal.toFixed(2);
+      subtotal += lineSub; taxtotal += lineTax; grand += lineTotal;
+    });
+    document.getElementById('subtotal').innerText = subtotal.toFixed(2);
+    document.getElementById('taxtotal').innerText = taxtotal.toFixed(2);
+    document.getElementById('grandtotal').innerText = grand.toFixed(2);
+  }
+
+  document.getElementById('add-row').addEventListener('click', () => {
+    const tbody = document.getElementById('items-body');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <select name="item_product_id[]" class="product-select">
+          <option value="">—</option>
+          {% for p in products %}
+            <option value="{{ p.id }}" data-price="{{ '%.2f'|format(p.price) }}" data-tax="{{ '%.2f'|format(p.tax_rate) }}">{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </td>
+      <td><input type="text" name="item_description[]" required></td>
+      <td><input type="number" name="item_quantity[]" value="1" min="1"></td>
+      <td><input type="number" name="item_unit_price[]" step="0.01" value="0.00"></td>
+      <td><input type="number" name="item_tax_rate[]" step="0.01" value="0.00"></td>
+      <td class="cell-subtotal">0.00</td>
+      <td class="cell-tax">0.00</td>
+      <td class="cell-total">0.00</td>
+      <td><button type="button" class="btn danger remove-row">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.closest('#items-table')) recalc();
+  });
+  document.addEventListener('change', (e) => {
+    const select = e.target.closest('.product-select');
+    if (select) {
+      const opt = select.options[select.selectedIndex];
+      const row = select.closest('tr');
+      if (opt && opt.dataset.price) {
+        row.querySelector('[name="item_unit_price[]"]').value = parseFloat(opt.dataset.price).toFixed(2);
+      }
+      if (opt && opt.dataset.tax) {
+        row.querySelector('[name="item_tax_rate[]"]').value = parseFloat(opt.dataset.tax).toFixed(2);
+      }
+      recalc();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-row')) {
+      e.target.closest('tr').remove();
+      recalc();
+    }
+  });
+  recalc();
+</script>
+{% endblock %}
+
